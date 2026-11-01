@@ -1,12 +1,36 @@
 # ─────────────────────────────────────────────────────────────
-# netlify.toml — Portfolio static deployment configuration
+# netlify.toml — Portfolio configuration with Netlify Functions
 # ─────────────────────────────────────────────────────────────
 
 [build]
   publish = "."
-  command = ""            # No build step — pure static
+  command = "npm install"
+  functions = "netlify/functions"
 
-# ── Clean URLs ────────────────────────────────────────────────
+# ── Functions configuration ──────────────────────────────────
+[functions]
+  node_bundler = "esbuild"
+
+# ── Clean URLs — exclude functions and admin routes ──────────
+[[redirects]]
+  from   = "/admin"
+  to     = "/admin/index.html"
+  status = 200
+
+[[redirects]]
+  from   = "/admin/*"
+  to     = "/admin/index.html"
+  status = 200
+
+# API routes go to functions (handled automatically by Netlify)
+
+# SPA fallback — must be last
+[[redirects]]
+  from   = "/*"
+  to     = "/index.html"
+  status = 200
+  conditions = {Role = ["admin", "visitor"]}
+
 [[redirects]]
   from   = "/*"
   to     = "/index.html"
@@ -21,7 +45,7 @@
     X-Content-Type-Options       = "nosniff"
     Referrer-Policy              = "strict-origin-when-cross-origin"
     Permissions-Policy           = "camera=(), microphone=(), geolocation=()"
-    Content-Security-Policy      = "default-src 'self'; script-src 'self' 'unsafe-inline' https://unpkg.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://unpkg.com https://cdn.jsdelivr.net; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://tile.openstreetmap.org https://*.tile.openstreetmap.org; connect-src 'self' https://api.github.com https://codeforces.com https://unpkg.com https://cdn.jsdelivr.net; frame-src 'none';"
+    Content-Security-Policy      = "default-src 'self'; script-src 'self' 'unsafe-inline' https://unpkg.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://unpkg.com https://cdn.jsdelivr.net; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://tile.openstreetmap.org https://*.tile.openstreetmap.org; connect-src 'self' https://api.github.com https://codeforces.com https://unpkg.com https://cdn.jsdelivr.net https://*.supabase.co; frame-src 'none';"
 
 # ── Cache static assets aggressively ─────────────────────────
 [[headers]]

@@ -1,6 +1,18 @@
 /**
- * contact.js — Netlify Forms contact section renderer
+ * contact.js — Contact form renderer with backend API integration
+ * ─────────────────────────────────────────────────────────────
+ * Submits to /.netlify/functions/send-message instead of Netlify Forms.
+ * Features: validation, loading states, success/error animations,
+ * duplicate submission protection, honeypot spam check.
  */
+
+// ── Duplicate submission protection ─────────────────────────
+let lastSubmissionHash = '';
+let isSubmitting = false;
+
+function hashSubmission(data) {
+  return `${data.name}|${data.email}|${data.message}`.toLowerCase();
+}
 
 export function renderContact(profile) {
   const { contact } = profile;
@@ -33,6 +45,7 @@ export function renderContact(profile) {
               aria-required="${field.required}"
               rows="4"
             ></textarea>
+            <span class="field-error" id="error-${field.name}" role="alert"></span>
           </div>
         `;
       }
@@ -50,6 +63,7 @@ export function renderContact(profile) {
             aria-required="${field.required}"
             autocomplete="${field.type === 'email' ? 'email' : field.name === 'name' ? 'name' : 'off'}"
           />
+          <span class="field-error" id="error-${field.name}" role="alert"></span>
         </div>
       `;
     }).join('');
@@ -61,7 +75,7 @@ export function renderContact(profile) {
     submitBtn.querySelector('.btn-label').textContent = contact.submitLabel;
   }
 
-  // ── Progressive enhancement form submission ───────────────
+  // ── Form submission handler ─────────────────────────────
   const form = document.getElementById('contact-form');
   const statusEl = document.getElementById('contact-status');
 
@@ -70,54 +84,107 @@ export function renderContact(profile) {
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
 
-    // Basic client-side validation
-    let valid = true;
-    form.querySelectorAll('[required]').forEach((input) => {
-      input.classList.remove('error');
-      if (!input.value.trim()) {
-        input.classList.add('error');
-        valid = false;
-      }
+    if (isSubmitting) return;
+
+    // Clear previous errors
+    form.querySelectorAll('.field-error').forEach(el => {
+      el.textContent = '';
     });
-
-    if (!valid) {
-      statusEl.className = 'contact-status error';
-      statusEl.textContent = 'Please fill in all required fields.';
-      return;
-    }
-
-    // Disable submit during request
-    if (submitBtn) {
-      submitBtn.disabled = true;
-      submitBtn.querySelector('.btn-label').textContent = 'Sending…';
-    }
-
+    form.querySelectorAll('.error').forEach(el => {
+      el.classList.remove('error');
+    });
     statusEl.className = 'contact-status';
     statusEl.textContent = '';
 
+    // Gather form data
+    const formData = {
+      name: form.querySelector('[name="name"]')?.value?.trim() || '',
+      email: form.querySelector('[name="email"]')?.value?.trim() || '',
+      subject: form.querySelector('[name="subject"]')?.value?.trim() || '',
+      message: form.querySelector('[name="message"]')?.value?.trim() || '',
+      honeypot: form.querySelector('[name="bot-field"]')?.value || '',
+    };
+
+    // Client-side validation
+    let hasErrors = false;
+
+    if (!formData.name || formData.name.length < 2) {
+      setFieldError('name', 'Please enter your name (at least 2 characters).');
+      hasErrors = true;
+    }
+
+    if (!formData.email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
+      setFieldError('email', 'Please enter a valid email address.');
+      hasErrors = true;
+    }
+
+    if (!formData.message || formData.message.length < 10) {
+      setFieldError('message', 'Please write a message (at least 10 characters).');
+      hasErrors = true;
+    }
+
+    if (hasErrors) {
+      statusEl.className = 'contact-status error';
+      statusEl.textContent = 'Please fix the errors above.';
+      return;
+    }
+
+    // Duplicate submission check
+    const hash = hashSubmission(formData);
+    if (hash === lastSubmissionHash) {
+      statusEl.className = 'contact-status error';
+      statusEl.textContent = 'You already sent this exact message. Please modify it or wait for a response.';
+      return;
+    }
+
+    // Start loading
+    isSubmitting = true;
+    if (submitBtn) {
+      submitBtn.disabled = true;
+      submitBtn.querySelector('.btn-label').textContent = 'Sending…';
+      submitBtn.classList.add('btn--loading');
+    }
+
     try {
-      const formData = new FormData(form);
-      const res = await fetch('/', {
-        method:  'POST',
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-        body:    new URLSearchParams(formData).toString(),
+      const res = await fetch('/.netlify/functions/send-message', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(formData),
       });
 
-      if (res.ok) {
+      const data = await res.json();
+
+      if (res.ok && data.success) {
+        lastSubmissionHash = hash;
         statusEl.className = 'contact-status success';
-        statusEl.textContent = contact.successMessage;
+        statusEl.innerHTML = `
+          <span class="contact-success-icon" aria-hidden="true">✓</span>
+          ${data.message || contact.successMessage}
+        `;
         form.reset();
+        // Success animation
+        statusEl.classList.add('contact-status--animate');
       } else {
-        throw new Error(`HTTP ${res.status}`);
+        throw new Error(data.error || 'Submission failed');
       }
-    } catch {
+    } catch (err) {
       statusEl.className = 'contact-status error';
-      statusEl.textContent = contact.errorMessage;
+      statusEl.textContent = err.message || contact.errorMessage;
     } finally {
+      isSubmitting = false;
       if (submitBtn) {
         submitBtn.disabled = false;
         submitBtn.querySelector('.btn-label').textContent = contact.submitLabel;
+        submitBtn.classList.remove('btn--loading');
       }
     }
   });
+}
+
+// ── Helper: set field error ─────────────────────────────────
+function setFieldError(fieldName, message) {
+  const input = document.querySelector(`[name="${fieldName}"]`);
+  const errorEl = document.getElementById(`error-${fieldName}`);
+  if (input) input.classList.add('error');
+  if (errorEl) errorEl.textContent = message;
 }

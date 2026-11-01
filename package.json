@@ -1,0 +1,16 @@
+{
+  "name": "prionto-profile",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Prionto Hira Deep — AI-powered personal portfolio",
+  "scripts": {
+    "dev": "netlify dev",
+    "build": "echo 'Static site — no build step required'"
+  },
+  "dependencies": {
+    "resend": "^4.0.0",
+    "@supabase/supabase-js": "^2.45.0",
+    "@google/generative-ai": "^0.21.0"
+  }
+}
+
