@@ -47,12 +47,16 @@ function projectCardHTML(project) {
 
 // ── Modal ─────────────────────────────────────────────────────
 let currentProject = null;
+let closeTimer = null;
+let modalTrigger = null;
 
 function openModal(project) {
   currentProject = project;
   const overlay = document.getElementById('project-modal');
   const content = document.getElementById('modal-content');
   if (!overlay || !content) return;
+  window.clearTimeout(closeTimer);
+  modalTrigger = document.activeElement;
 
   const { title, category, tags, description, thumbnail,
           thumbnailAlt, status, year, links, highlights } = project;
@@ -97,19 +101,35 @@ function openModal(project) {
 
   overlay.hidden = false;
   overlay.removeAttribute('hidden');
+  overlay.classList.remove('closing');
   // Trigger CSS transition
   requestAnimationFrame(() => overlay.classList.add('open'));
   document.body.style.overflow = 'hidden';
   document.getElementById('modal-close')?.focus();
+  document.dispatchEvent(new CustomEvent('portfolio:modal-open'));
 }
 
 function closeModal() {
   const overlay = document.getElementById('project-modal');
   if (!overlay) return;
   overlay.classList.remove('open');
-  overlay.hidden = true;
+  overlay.classList.add('closing');
   document.body.style.overflow = '';
   currentProject = null;
+  window.clearTimeout(closeTimer);
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    overlay.hidden = true;
+    overlay.classList.remove('closing');
+    modalTrigger?.focus();
+    modalTrigger = null;
+    return;
+  }
+  closeTimer = window.setTimeout(() => {
+    overlay.hidden = true;
+    overlay.classList.remove('closing');
+    modalTrigger?.focus();
+    modalTrigger = null;
+  }, 260);
 }
 
 // ── Filter logic ──────────────────────────────────────────────

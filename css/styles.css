@@ -1870,6 +1870,14 @@ h1, h2, h3, h4 {
   .bento-grid--projects {
     grid-template-columns: 1fr;
   }
+  .project-card.featured {
+    grid-column: span 1;
+    display: flex;
+  }
+  .project-card.featured .project-thumb {
+    aspect-ratio: 16/9;
+    min-height: 0;
+  }
 
   .timeline-container { padding-left: var(--sp-8); }
 
@@ -1893,14 +1901,6 @@ h1, h2, h3, h4 {
   .social-bar {
     grid-template-columns: 1fr;
   }
-  .project-card.featured {
-    grid-column: span 1;
-    display: flex;
-  }
-  .project-card.featured .project-thumb {
-    aspect-ratio: 16/9;
-    min-height: 0;
-  }
   .filter-bar { gap: var(--sp-1); }
   .filter-btn { font-size: 0.7rem; padding: 5px var(--sp-3); }
   .ideas-grid { grid-template-columns: 1fr; }
@@ -1916,6 +1916,399 @@ h1, h2, h3, h4 {
   .reveal-section, .reveal-child {
     opacity: 1;
     transform: none;
+    transition: none;
+  }
+}
+
+/* Motion-led layer */
+#bg-canvas {
+  display: block;
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  opacity: 0.34;
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 18%, #000 82%, transparent);
+  mask-image: linear-gradient(to bottom, transparent, #000 18%, #000 82%, transparent);
+}
+
+.grid-overlay {
+  opacity: 0.62;
+  transform: translate3d(var(--grid-shift-x, 0), var(--grid-shift-y, 0), 0);
+  transition: transform 450ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.grid-crosshair {
+  opacity: calc(0.15 + var(--crosshair-light, 0) * 0.75);
+  transition: opacity 180ms ease-out;
+}
+
+.site-nav {
+  background: rgba(10, 10, 11, 0.72);
+  backdrop-filter: blur(16px) saturate(1.15);
+  -webkit-backdrop-filter: blur(16px) saturate(1.15);
+}
+
+.bento-card,
+.stat-card,
+.project-card,
+.idea-card {
+  --mouse-x: 50%;
+  --mouse-y: 50%;
+  --tilt-x: 0deg;
+  --tilt-y: 0deg;
+  --spotlight-opacity: 0;
+  transform: perspective(1000px) rotateY(var(--tilt-x)) rotateX(var(--tilt-y));
+  transform-style: preserve-3d;
+  transition: transform 240ms ease-out;
+  will-change: transform;
+}
+
+.bento-card {
+  background: rgba(26, 26, 29, 0.78);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+.bento-card::before,
+.stat-card::before,
+.project-card::before,
+.idea-card::before {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  content: '';
+  pointer-events: none;
+  opacity: var(--spotlight-opacity);
+  background: radial-gradient(360px circle at var(--mouse-x) var(--mouse-y), rgba(168, 180, 200, 0.095), transparent 68%);
+  transition: opacity 220ms ease-out;
+}
+
+.bento-card > *,
+.stat-card > *,
+.project-card > *,
+.idea-card > * {
+  position: relative;
+  z-index: 1;
+}
+
+.bento-card .card-specular {
+  position: absolute;
+  z-index: 2;
+}
+
+.stat-card .card-specular {
+  position: absolute;
+  z-index: 2;
+}
+
+.project-card > .project-status {
+  position: absolute;
+}
+
+.site-nav {
+  transition: transform 280ms ease-out, opacity 280ms ease-out;
+}
+
+.nav-hire-btn,
+.btn {
+  transition: transform 280ms cubic-bezier(0.2, 0.8, 0.2, 1), opacity 180ms ease-out;
+}
+
+.filter-btn {
+  transition: transform 180ms ease-out, opacity 180ms ease-out;
+}
+
+.bento-card:hover,
+.stat-card:hover,
+.project-card:hover {
+  transform: perspective(1000px) rotateY(var(--tilt-x)) rotateX(var(--tilt-y));
+}
+
+.hero-name-word {
+  display: inline-flex;
+  overflow: hidden;
+  vertical-align: bottom;
+  padding-bottom: 0.08em;
+  margin-bottom: -0.08em;
+}
+
+.hero-name-char {
+  display: inline-block;
+}
+
+.nav-hire-btn,
+.btn--primary,
+.btn--ghost,
+.chatbot-toggle {
+  will-change: transform;
+}
+
+.nav-link:hover,
+.nav-link.active {
+  background: transparent;
+  color: var(--text-primary);
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-underline-offset: 7px;
+}
+
+.nav-hire-btn {
+  border-color: var(--border);
+  background: var(--surface-elevated);
+  color: var(--text-primary);
+}
+
+.nav-hire-btn::before {
+  background: var(--surface-float);
+}
+
+.btn--ghost {
+  color: var(--text-primary);
+  border-color: var(--border-hover);
+}
+
+.btn--ghost:hover {
+  background: var(--surface-raised);
+  border-color: var(--accent);
+  color: var(--text-primary);
+}
+
+.filter-btn {
+  border-radius: var(--radius-sm);
+  background: transparent;
+}
+
+.filter-btn.active {
+  background: var(--accent-dim);
+  border-color: var(--accent);
+  color: var(--text-primary);
+}
+
+.project-card {
+  overflow: hidden;
+}
+
+.project-card:hover {
+  border-color: var(--accent);
+}
+
+.project-thumb img {
+  transition: transform 650ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.project-card:hover .project-thumb img {
+  transform: scale(1.045);
+}
+
+.project-card::after {
+  content: 'View Project  ↗';
+  position: absolute;
+  z-index: 3;
+  right: var(--sp-4);
+  bottom: var(--sp-4);
+  padding: 9px 13px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: var(--radius-sm);
+  background: rgba(10, 10, 11, 0.82);
+  color: var(--text-primary);
+  font: 500 0.72rem var(--font-mono);
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 220ms ease-out, transform 220ms ease-out;
+  pointer-events: none;
+}
+
+.project-card:hover::after,
+.project-card:focus-visible::after {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.project-status {
+  z-index: 2;
+}
+
+.modal-overlay {
+  transition: opacity 260ms ease;
+}
+
+.modal-overlay:not([hidden]) {
+  opacity: 1;
+}
+
+.modal-overlay.closing {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.modal-inner {
+  opacity: 0;
+  transform: translateY(18px) scale(0.965);
+  transition: opacity 260ms ease, transform 360ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.modal-overlay.open .modal-inner {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.modal-overlay.closing .modal-inner {
+  opacity: 0;
+  transform: translateY(10px) scale(0.98);
+}
+
+.ideas-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+}
+
+.idea-card {
+  transform: perspective(1000px) rotateY(var(--tilt-x)) rotateX(var(--tilt-y));
+}
+
+.idea-card:hover {
+  border-color: var(--border-hover);
+  transform: perspective(1000px) rotateY(var(--tilt-x)) rotateX(var(--tilt-y)) translateY(-3px);
+}
+
+.idea-status-badge {
+  animation: idea-status-breathe 3s ease-in-out infinite;
+}
+
+@keyframes idea-status-breathe {
+  50% { opacity: 0.72; }
+}
+
+.timeline-container::before {
+  transform: scaleY(var(--timeline-progress, 0));
+  transform-origin: top;
+  background: var(--accent);
+  will-change: transform;
+}
+
+.timeline-node {
+  transition: transform 260ms ease, opacity 260ms ease;
+}
+
+.timeline-item.is-active .timeline-node {
+  border-color: var(--accent);
+  background: var(--accent-dim);
+  box-shadow: 0 0 18px rgba(168, 180, 200, 0.14);
+}
+
+.timeline-item.is-active .timeline-node svg {
+  color: var(--accent);
+}
+
+.timeline-desc {
+  display: block;
+  opacity: 1;
+}
+
+.reveal-section,
+.reveal-child {
+  opacity: 1;
+  transform: none;
+}
+
+body.motion-enabled .section-header .section-line {
+  transform: scaleX(0);
+  transform-origin: left center;
+}
+
+.custom-cursor {
+  position: fixed;
+  z-index: 500;
+  top: 0;
+  left: 0;
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 180ms ease;
+}
+
+.has-custom-cursor .custom-cursor {
+  opacity: 1;
+}
+
+.custom-cursor--dot {
+  width: 5px;
+  height: 5px;
+  background: var(--text-primary);
+}
+
+.custom-cursor--ring {
+  width: 32px;
+  height: 32px;
+  border: 1px solid rgba(200, 208, 220, 0.5);
+}
+
+.custom-cursor--ring.is-hover {
+  opacity: 0.62;
+}
+
+.has-custom-cursor,
+.has-custom-cursor a,
+.has-custom-cursor button,
+.has-custom-cursor input,
+.has-custom-cursor textarea {
+  cursor: none;
+}
+
+@media (max-width: 768px) {
+  .custom-cursor {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  #bg-canvas {
+    display: none;
+  }
+
+  .grid-overlay {
+    transform: none;
+  }
+
+  .section-header .section-line,
+  .timeline-container::before {
+    transform: none;
+  }
+
+  .custom-cursor {
+    display: none;
+  }
+
+  .has-custom-cursor,
+  .has-custom-cursor a,
+  .has-custom-cursor button,
+  .has-custom-cursor input,
+  .has-custom-cursor textarea {
+    cursor: auto;
+  }
+
+  .bento-card,
+  .stat-card,
+  .project-card,
+  .idea-card {
+    transform: none !important;
+    transition: none;
+  }
+
+  .idea-status-badge {
+    animation: none;
+  }
+
+  .project-thumb img,
+  .project-card::after,
+  .modal-inner,
+  .modal-overlay {
     transition: none;
   }
 }

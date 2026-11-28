@@ -15,7 +15,7 @@
 const SUPABASE_URL = '%%SUPABASE_URL%%'; // Replaced during setup
 const SUPABASE_ANON_KEY = '%%SUPABASE_ANON_KEY%%'; // Replaced during setup
 
-let supabase = null;
+let supabaseClient = null;
 let currentUser = null;
 let currentFilter = 'all';
 
@@ -30,7 +30,7 @@ function init() {
   }
 
   try {
-    supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
   } catch (err) {
     document.getElementById('admin-login-error').textContent =
       'Failed to initialize. Check Supabase configuration.';
@@ -47,7 +47,7 @@ function init() {
 // ── Check existing session ──────────────────────────────────
 async function checkSession() {
   try {
-    const { data: { session } } = await supabase.auth.getSession();
+    const { data: { session } } = await supabaseClient.auth.getSession();
     if (session?.user) {
       currentUser = session.user;
       showDashboard();
@@ -77,7 +77,7 @@ function bindEvents() {
     errorEl.textContent = '';
 
     try {
-      const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+      const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
       if (error) throw error;
       currentUser = data.user;
       showDashboard();
@@ -91,7 +91,7 @@ function bindEvents() {
 
   // Logout
   document.getElementById('admin-logout')?.addEventListener('click', async () => {
-    await supabase.auth.signOut();
+    await supabaseClient.auth.signOut();
     currentUser = null;
     document.getElementById('admin-dashboard').hidden = true;
     document.getElementById('admin-login').style.display = '';
@@ -142,10 +142,11 @@ async function loadMessages() {
   const listEl = document.getElementById('admin-messages-list');
   if (!listEl) return;
 
+  listEl.classList.add('is-switching');
   listEl.innerHTML = '<div class="admin-loading">Loading messages…</div>';
 
   try {
-    const { data: { session } } = await supabase.auth.getSession();
+    const { data: { session } } = await supabaseClient.auth.getSession();
     if (!session) {
       listEl.innerHTML = '<div class="admin-empty">Session expired. Please refresh and sign in again.</div>';
       return;
@@ -206,6 +207,8 @@ async function loadMessages() {
 
   } catch (err) {
     listEl.innerHTML = `<div class="admin-empty">${err.message}</div>`;
+  } finally {
+    requestAnimationFrame(() => listEl.classList.remove('is-switching'));
   }
 }
 
@@ -270,7 +273,7 @@ async function openMessage(msg) {
 // ── Update message status ───────────────────────────────────
 async function updateMessageStatus(id, status) {
   try {
-    const { data: { session } } = await supabase.auth.getSession();
+    const { data: { session } } = await supabaseClient.auth.getSession();
     if (!session) return;
 
     await fetch('/.netlify/functions/admin-messages', {
@@ -289,7 +292,7 @@ async function updateMessageStatus(id, status) {
 // ── Delete message ──────────────────────────────────────────
 async function deleteMessage(id) {
   try {
-    const { data: { session } } = await supabase.auth.getSession();
+    const { data: { session } } = await supabaseClient.auth.getSession();
     if (!session) return;
 
     await fetch(`/.netlify/functions/admin-messages?id=${id}`, {

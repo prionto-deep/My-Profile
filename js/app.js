@@ -19,6 +19,7 @@ import { renderIdeas }     from './renderers/ideas.js';
 import { renderTimeline }  from './renderers/timeline.js';
 import { renderMap }       from './renderers/map.js';
 import { renderContact }   from './renderers/contact.js';
+import { initChatbot }     from './chatbot.js';
 
 // ── Fetch profile.json ─────────────────────────────────────────
 async function loadProfile() {
@@ -223,6 +224,8 @@ async function boot() {
   initScrollReveal();
   initNavTracking();
   initMobileNav();
+  initChatbot();
+  document.dispatchEvent(new CustomEvent('portfolio:ready'));
 }
 
 // Kick off on DOMContentLoaded

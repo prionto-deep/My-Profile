@@ -9,6 +9,7 @@
 let chatOpen = false;
 let chatHistory = [];
 let isSending = false;
+let closeTimer;
 
 // ── Suggested prompts ───────────────────────────────────────
 const SUGGESTED_PROMPTS = [
@@ -139,12 +140,13 @@ function bindChatbotEvents() {
     chatOpen = !chatOpen;
     toggle.classList.toggle('chatbot-toggle--open', chatOpen);
     if (chatOpen) {
+      window.clearTimeout(closeTimer);
       window_.hidden = false;
       requestAnimationFrame(() => window_.classList.add('chatbot-window--open'));
       input?.focus();
     } else {
       window_.classList.remove('chatbot-window--open');
-      setTimeout(() => { window_.hidden = true; }, 300);
+      closeTimer = window.setTimeout(() => { window_.hidden = true; }, 420);
     }
   });
 
@@ -153,7 +155,7 @@ function bindChatbotEvents() {
     chatOpen = false;
     toggle.classList.remove('chatbot-toggle--open');
     window_.classList.remove('chatbot-window--open');
-    setTimeout(() => { window_.hidden = true; }, 300);
+    closeTimer = window.setTimeout(() => { window_.hidden = true; }, 420);
   });
 
   // Input enable/disable send button

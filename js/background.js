@@ -2,7 +2,7 @@
  * background.js — Antigravity Wave-Field Stipple Engine
  * ─────────────────────────────────────────────────────
  * 60fps HiDPI canvas with:
- *  • 1px micro-dots on a 14px grid
+ *  • 1px micro-dots on a 24px grid
  *  • 2D trigonometric wave interference driving opacity & lift
  *  • Spring-damped cursor wake (lerp = 0.06)
  *  • Elliptical radial mask applied via CSS mask-image on the canvas
@@ -13,10 +13,13 @@ export function initBackground() {
   if (!canvas) return;
 
   const ctx = canvas.getContext('2d');
+  if (!ctx) return;
   const dpr = window.devicePixelRatio || 1;
+  const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let reducedMotion = motionPreference.matches;
 
   // ── Grid config ──────────────────────────────────────────
-  const GRID_SPACING = 14;          // logical px between dots
+  const GRID_SPACING = 24;          // logical px between dots
   const DOT_RADIUS   = 0.7;         // crisp sub-pixel dot radius
   const ALPHA_MIN    = 0.02;
   const ALPHA_MAX    = 0.26;
@@ -32,6 +35,7 @@ export function initBackground() {
   let time = 0;
   let rafId = null;
   let dots = [];                    // { lx, ly } logical coords
+  const alphaBuckets = Array.from({ length: 32 }, () => []);
 
   // Mouse tracking with lerp follower
   const mouse    = { x: -9999, y: -9999 };
@@ -45,7 +49,7 @@ export function initBackground() {
     canvas.height = Math.round(H * dpr);
     canvas.style.width  = W + 'px';
     canvas.style.height = H + 'px';
-    ctx.scale(dpr, dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     buildDotGrid();
   }
 
@@ -87,6 +91,7 @@ export function initBackground() {
     follower.y += (mouse.y - follower.y) * LERP_STIFFNESS;
 
     ctx.clearRect(0, 0, W, H);
+    alphaBuckets.forEach((bucket) => { bucket.length = 0; });
 
     const dotCount = dots.length;
     for (let i = 0; i < dotCount; i++) {
@@ -105,25 +110,37 @@ export function initBackground() {
 
       // Upward lift: positive wv = dot rises slightly
       const liftY = -(((wv + 1) / 2) * LIFT_MAX);
-
-      ctx.beginPath();
-      ctx.arc(lx, ly + liftY, DOT_RADIUS, 0, Math.PI * 2);
-      ctx.fillStyle = `rgba(200, 200, 212, ${alpha.toFixed(3)})`;
-      ctx.fill();
+      const bucketIndex = Math.min(alphaBuckets.length - 1, Math.floor(alpha * alphaBuckets.length));
+      alphaBuckets[bucketIndex].push(lx, ly + liftY);
     }
 
-    time += 0.004; // slow autonomous drift
-    rafId = requestAnimationFrame(render);
+    alphaBuckets.forEach((bucket, index) => {
+      if (!bucket.length) return;
+      ctx.beginPath();
+      for (let i = 0; i < bucket.length; i += 2) {
+        ctx.moveTo(bucket[i] + DOT_RADIUS, bucket[i + 1]);
+        ctx.arc(bucket[i], bucket[i + 1], DOT_RADIUS, 0, Math.PI * 2);
+      }
+      ctx.fillStyle = `rgba(200, 200, 212, ${((index + 0.5) / alphaBuckets.length).toFixed(3)})`;
+      ctx.fill();
+    });
+
+    if (!reducedMotion) {
+      time += 0.004;
+      rafId = requestAnimationFrame(render);
+    }
   }
 
   // ── Event listeners ───────────────────────────────────────
   window.addEventListener('mousemove', (e) => {
+    if (reducedMotion) return;
     mouse.x = e.clientX;
     mouse.y = e.clientY;
   }, { passive: true });
 
   // Fade out on touch devices — just don't track cursor
   window.addEventListener('touchmove', (e) => {
+    if (reducedMotion) return;
     const t = e.touches[0];
     mouse.x = t.clientX;
     mouse.y = t.clientY;
@@ -132,9 +149,11 @@ export function initBackground() {
   window.addEventListener('resize', () => {
     // Cancel current frame, resize, restart
     if (rafId) cancelAnimationFrame(rafId);
+    rafId = null;
     ctx.resetTransform();
     resize();
-    rafId = requestAnimationFrame(render);
+    if (!reducedMotion) rafId = requestAnimationFrame(render);
+    else render();
   }, { passive: true });
 
   // ── Visibility API — pause when tab hidden ─────────────────
@@ -142,8 +161,18 @@ export function initBackground() {
     if (document.hidden) {
       if (rafId) cancelAnimationFrame(rafId);
       rafId = null;
-    } else {
+    } else if (!reducedMotion) {
       if (!rafId) rafId = requestAnimationFrame(render);
+    }
+  });
+
+  motionPreference.addEventListener('change', (event) => {
+    reducedMotion = event.matches;
+    if (reducedMotion) {
+      if (rafId) cancelAnimationFrame(rafId);
+      rafId = null;
+    } else if (!document.hidden && !rafId) {
+      rafId = requestAnimationFrame(render);
     }
   });
 
