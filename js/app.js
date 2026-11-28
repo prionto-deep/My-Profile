@@ -102,6 +102,33 @@ function initNavTracking() {
   }, { passive: true });
 }
 
+function initMobileNav() {
+  const button = document.getElementById('nav-menu-btn');
+  const menu = document.getElementById('nav-links');
+  if (!button || !menu) return;
+
+  const closeMenu = () => {
+    button.setAttribute('aria-expanded', 'false');
+    button.setAttribute('aria-label', 'Open navigation');
+    menu.classList.remove('open');
+  };
+
+  button.addEventListener('click', () => {
+    const isOpen = button.getAttribute('aria-expanded') === 'true';
+    button.setAttribute('aria-expanded', String(!isOpen));
+    button.setAttribute('aria-label', isOpen ? 'Open navigation' : 'Close navigation');
+    menu.classList.toggle('open', !isOpen);
+  });
+
+  menu.querySelectorAll('a').forEach((link) => {
+    link.addEventListener('click', closeMenu);
+  });
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') closeMenu();
+  });
+}
+
 // ── Render footer ──────────────────────────────────────────────
 function renderFooter(profile) {
   const el = document.getElementById('site-footer');
@@ -195,6 +222,7 @@ async function boot() {
   // 6. Wire scroll interactions
   initScrollReveal();
   initNavTracking();
+  initMobileNav();
 }
 
 // Kick off on DOMContentLoaded

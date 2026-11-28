@@ -32,39 +32,7 @@ function normalizeSocialUrl(url) {
 function initTypingEffect(taglines, { typingSpeed = 75, deletingSpeed = 40, pauseDelay = 2200 } = {}) {
   const el = document.getElementById('tagline-text');
   if (!el || !taglines.length) return;
-
-  let index = 0;
-  let charIndex = 0;
-  let isDeleting = false;
-
-  function tick() {
-    const current = taglines[index];
-
-    if (!isDeleting) {
-      // Type
-      el.textContent = current.slice(0, charIndex + 1);
-      charIndex++;
-      if (charIndex === current.length) {
-        isDeleting = true;
-        setTimeout(tick, pauseDelay);
-        return;
-      }
-      setTimeout(tick, typingSpeed);
-    } else {
-      // Delete
-      el.textContent = current.slice(0, charIndex - 1);
-      charIndex--;
-      if (charIndex === 0) {
-        isDeleting = false;
-        index = (index + 1) % taglines.length;
-        setTimeout(tick, 400);
-        return;
-      }
-      setTimeout(tick, deletingSpeed);
-    }
-  }
-
-  tick();
+  el.textContent = taglines[0];
 }
 
 // ── Render hero ───────────────────────────────────────────────

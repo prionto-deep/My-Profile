@@ -7,7 +7,7 @@
     "description": "Personal portfolio of Prionto Hira Deep — Computer Science & Engineering student, competitive programmer, robotics enthusiast, and visual storyteller based in Chittagong, Bangladesh.",
     "keywords": ["portfolio", "CSE", "competitive programming", "Codeforces", "robotics", "photography", "Bangladesh", "Chittagong"],
     "ogImage": "/assets/images/avatar.png",
-    "canonicalUrl": "https://priontohira.netlify.app",
+    "canonicalUrl": "https://prionto-profile.netlify.app",
     "resumePath": "/assets/resume/resume.pdf",
     "resumeLabel": "Download Résumé",
     "themeColor": "#0A0A0B",

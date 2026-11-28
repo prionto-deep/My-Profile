@@ -12,7 +12,7 @@ const STATUS_CLASS = {
 // ── Build a single project card ───────────────────────────────
 function projectCardHTML(project) {
   const { id, title, category, tags, description, thumbnail,
-          thumbnailAlt, status, year, links } = project;
+          thumbnailAlt, status, year, links, featured } = project;
 
   const thumbHTML = thumbnail
     ? `<img src="${thumbnail}" alt="${thumbnailAlt}" loading="lazy"
@@ -21,7 +21,7 @@ function projectCardHTML(project) {
 
   return `
     <article
-      class="project-card reveal-child"
+      class="project-card reveal-child ${featured ? 'featured' : ''}"
       role="listitem"
       data-project-id="${id}"
       data-category="${category}"
