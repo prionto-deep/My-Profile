@@ -2,7 +2,7 @@
  * app.js — Main entry point
  * ─────────────────────────────────────────────────────────────
  * 1. Fetches /data/profile.json
- * 2. Orchestrates the paper-themed page
+ * 2. Orchestrates the portfolio page
  * 3. Orchestrates all section renderers
  * 4. Wires up global scroll interactions:
  *      • IntersectionObserver for section reveal
@@ -16,12 +16,12 @@ import { renderProjects }  from './renderers/projects.js';
 import { renderIdeas }     from './renderers/ideas.js';
 import { renderTimeline }  from './renderers/timeline.js';
 import { renderMap }       from './renderers/map.js';
-import { renderContact }   from './renderers/contact.js';
-import { initChatbot }     from './chatbot.js';
+import { initChatbot }     from './chatbot.js?v=20261201';
+import { renderContact }   from './renderers/contact.js?v=20261201';
 
 // ── Fetch profile.json ─────────────────────────────────────────
 async function loadProfile() {
-  const res = await fetch('/data/profile.json');
+  const res = await fetch('/data/profile.json?v=20261201');
   if (!res.ok) throw new Error(`Failed to load profile.json: ${res.status}`);
   return res.json();
 }

@@ -5,12 +5,12 @@
   "description": "Prionto Hira Deep — AI-powered personal portfolio",
   "scripts": {
     "dev": "netlify dev",
-    "build": "echo 'Static site — no build step required'"
+    "build": "echo 'Static site — no build step required'",
+    "test": "node --test"
   },
   "dependencies": {
-    "resend": "^4.0.0",
     "@supabase/supabase-js": "^2.45.0",
-    "@google/generative-ai": "^0.21.0"
+    "@google/genai": "^2.32.0"
   }
 }
 

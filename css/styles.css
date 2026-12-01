@@ -4277,3 +4277,25 @@ html[data-theme="dark"] {
   --status-shipped: #8eaa8a;
 }
 html[data-theme="dark"] .location-map { filter: none; }
+html[data-theme="dark"] .contact-status.loading {
+  display: block;
+  border: 1px solid var(--border);
+  color: var(--text-secondary);
+  background: var(--surface-raised);
+}
+html[data-theme="dark"] #contact-submit.btn--loading .btn-icon { display: none; }
+html[data-theme="dark"] #contact-submit.btn--loading::after {
+  width: 14px;
+  height: 14px;
+  margin-left: var(--sp-3);
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  content: "";
+  animation: contact-submit-spin 700ms linear infinite;
+}
+html[data-theme="dark"] #contact-submit:disabled { cursor: wait; opacity: .76; }
+@keyframes contact-submit-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  html[data-theme="dark"] #contact-submit.btn--loading::after { animation: none; }
+}

@@ -1,0 +1,121 @@
+{
+  "name": "Prionto Hira Deep",
+  "location": {
+    "home": "Khulna, Bangladesh",
+    "university": "Chittagong University of Engineering & Technology (CUET), Chittagong, Bangladesh"
+  },
+  "background": "Computer Science & Engineering student at CUET. The portfolio describes his interests as algorithms, embedded systems, robotics, competitive programming, and visual storytelling.",
+  "education": [
+    {
+      "program": "B.Sc. in Computer Science & Engineering",
+      "institution": "Chittagong University of Engineering & Technology (CUET)",
+      "period": "2025–present",
+      "details": "Studies data structures, algorithms, computer architecture, operating systems, computer networks, digital electronics, and embedded systems. The portfolio lists membership in CUET Programming Club and Robotics Club."
+    },
+    {
+      "program": "Higher Secondary Certificate (HSC), Science",
+      "institution": "Khulna Public College",
+      "period": "2023–2024",
+      "details": "GPA 5.00/5.00. The portfolio lists Science Olympiad participation and an early Arduino plant-watering project."
+    },
+    {
+      "program": "Secondary School Certificate (SSC), Science",
+      "institution": "Phultala Re-union School and College",
+      "period": "2021–2022",
+      "details": "GPA 5.00/5.00. The portfolio lists a Khulna-zone Math Olympiad division win."
+    }
+  ],
+  "skills": [
+    "C++",
+    "Python",
+    "Graph theory, dynamic programming, segment trees, BFS/DFS, greedy algorithms, binary search, and number theory",
+    "Arduino, Raspberry Pi, ESP32, KiCad, PWM, I2C/SPI, and RTOS",
+    "HTML, CSS, vanilla JavaScript, Git, Linux, Netlify, and Figma",
+    "Photography, Adobe Lightroom, street photography, composition, and long exposure"
+  ],
+  "interests": [
+    "Competitive programming and algorithms",
+    "Robotics and embedded systems",
+    "Street and long-exposure photography"
+  ],
+  "achievements": [
+    {
+      "title": "National Inter-College Science Fair — 2nd place",
+      "year": 2025,
+      "details": "The portfolio says the project was an electron-powered air cooler and placed second among 50+ teams."
+    },
+    {
+      "title": "National Level Talent Searching Competition — district 1st place",
+      "year": 2023,
+      "details": "Listed in the portfolio as a Bangladesh Scouts competition."
+    },
+    {
+      "title": "Codeforces",
+      "details": "Handle: Prionyx. The portfolio lists newbie rank (800+) and 100+ solved problems across Codeforces, AtCoder, and CSES."
+    }
+  ],
+  "projects": [
+    {
+      "title": "Graph Pathfinder Visualizer",
+      "year": 2025,
+      "status": "Shipped",
+      "details": "Browser-based visualizer for BFS, DFS, Dijkstra, and A* on weighted grids, with step-through mode and adjustable obstacles."
+    },
+    {
+      "title": "Autonomous Line-Following Robot",
+      "year": 2024,
+      "status": "Shipped",
+      "details": "Four-wheel differential-drive robot with a PID-tuned IR sensor array, Bluetooth override, and 3D-printed chassis."
+    },
+    {
+      "title": "CP Template Library",
+      "year": 2025,
+      "status": "Shipped",
+      "details": "Competitive programming library with 80+ implementations, including Fenwick trees, sparse tables, modular arithmetic, and geometry."
+    },
+    {
+      "title": "Chittagong Light — Street Photography Series",
+      "year": 2025,
+      "status": "Shipped",
+      "details": "A 40-image documentary series photographed in Chittagong and edited in Lightroom."
+    },
+    {
+      "title": "Smart Room IoT Dashboard",
+      "year": 2024,
+      "status": "Shipped",
+      "details": "ESP32 room automation with temperature, humidity, and motion sensors; MQTT data shown in a Node-RED dashboard."
+    },
+    {
+      "title": "Long Exposure Night Sky — Shyamnagar Series",
+      "year": 2024,
+      "status": "Shipped",
+      "details": "Astrophotography series featuring star trails and Milky Way arcs."
+    },
+    {
+      "title": "Mini Compiler — Subset C to x86",
+      "year": 2025,
+      "status": "Shipped",
+      "details": "Compiler pipeline for a subset of C, with lexing, parsing, semantic analysis, and x86 code generation."
+    },
+    {
+      "title": "Delta Robot — 3-DOF Pick & Place",
+      "year": 2025,
+      "status": "Prototyping",
+      "details": "Parallel delta robot with an inverse-kinematics solver running on Raspberry Pi 4."
+    }
+  ],
+  "ideaLab": [
+    "Distributed Sudoku Solver over WebSockets — Prototyping",
+    "Haptic Braille Reader — Solenoid Array — Concept",
+    "Algorithmic Composition Engine — Concept",
+    "Open Hardware Air Quality Monitor — Prototyping",
+    "Photogrammetry Pipeline for Sundarbans Topology — Concept"
+  ],
+  "career": "The portfolio says he is open to internship discussions, collaboration proposals, research ideas, and conversations.",
+  "contact": {
+    "email": "chaningdeep@gmail.com",
+    "github": "https://github.com/prionto-deep",
+    "linkedin": "https://www.linkedin.com/in/prionto-hira-deep-348624231/",
+    "codeforces": "https://codeforces.com/profile/Prionyx"
+  }
+}

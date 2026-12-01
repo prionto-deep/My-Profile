@@ -63,7 +63,7 @@ function injectChatbotHTML() {
             <span class="chatbot-header-name">Prionto's AI Assistant</span>
             <span class="chatbot-header-status">
               <span class="chatbot-status-dot" aria-hidden="true"></span>
-              Online
+              Profile Q&amp;A
             </span>
           </div>
         </div>
@@ -133,7 +133,7 @@ function bindChatbotEvents() {
   const sendBtn = document.getElementById('chatbot-send');
   const clearBtn = document.getElementById('chatbot-clear');
   const minimizeBtn = document.getElementById('chatbot-minimize');
-  const suggestionsEl = document.getElementById('chatbot-suggestions');
+  const messagesEl = document.getElementById('chatbot-messages');
 
   // Toggle chat
   toggle?.addEventListener('click', () => {
@@ -168,24 +168,24 @@ function bindChatbotEvents() {
     e.preventDefault();
     const text = input?.value?.trim();
     if (!text || isSending) return;
-    await sendMessage(text);
     input.value = '';
     sendBtn.disabled = true;
+    await sendMessage(text);
   });
 
-  // Suggested prompts
-  suggestionsEl?.addEventListener('click', async (e) => {
+  // Delegate suggestions so the handler survives a conversation reset.
+  messagesEl?.addEventListener('click', async (e) => {
     const btn = e.target.closest('.chatbot-suggestion-btn');
     if (!btn || isSending) return;
     const prompt = btn.dataset.prompt;
-    suggestionsEl.remove();
+    document.getElementById('chatbot-suggestions')?.remove();
     await sendMessage(prompt);
   });
 
   // Clear conversation
   clearBtn?.addEventListener('click', () => {
+    if (isSending) return;
     chatHistory = [];
-    const messagesEl = document.getElementById('chatbot-messages');
     if (messagesEl) {
       messagesEl.innerHTML = `
         <div class="chatbot-msg chatbot-msg--assistant">
@@ -193,22 +193,8 @@ function bindChatbotEvents() {
             <p>Conversation cleared! 🔄 How can I help you?</p>
           </div>
         </div>
-        <div class="chatbot-suggestions" id="chatbot-suggestions">
-          ${SUGGESTED_PROMPTS.map(p => `
-            <button class="chatbot-suggestion-btn" data-prompt="${p.text}">
-              <span class="chatbot-suggestion-icon">${p.icon}</span>
-              ${p.text}
-            </button>
-          `).join('')}
-        </div>
+        ${renderSuggestions()}
       `;
-      // Re-bind suggestions
-      document.getElementById('chatbot-suggestions')?.addEventListener('click', async (e) => {
-        const btn = e.target.closest('.chatbot-suggestion-btn');
-        if (!btn || isSending) return;
-        document.getElementById('chatbot-suggestions')?.remove();
-        await sendMessage(btn.dataset.prompt);
-      });
     }
   });
 
@@ -223,16 +209,22 @@ function bindChatbotEvents() {
 // ── Send message ────────────────────────────────────────────
 async function sendMessage(text) {
   if (isSending) return;
-  isSending = true;
-
   const messagesEl = document.getElementById('chatbot-messages');
   if (!messagesEl) return;
 
-  // Add user message
-  appendMessage('user', text);
-  chatHistory.push({ role: 'user', content: text });
+  isSending = true;
+  const input = document.getElementById('chatbot-input');
+  const sendBtn = document.getElementById('chatbot-send');
+  const clearBtn = document.getElementById('chatbot-clear');
+  const controller = new AbortController();
+  const timeoutId = window.setTimeout(() => controller.abort(), 20_000);
 
-  // Show typing indicator
+  if (input) input.disabled = true;
+  if (sendBtn) sendBtn.disabled = true;
+  if (clearBtn) clearBtn.disabled = true;
+  messagesEl.setAttribute('aria-busy', 'true');
+
+  appendMessage('user', text);
   const typingEl = showTypingIndicator(messagesEl);
 
   try {
@@ -243,25 +235,40 @@ async function sendMessage(text) {
         message: text,
         history: chatHistory,
       }),
+      signal: controller.signal,
     });
 
-    const data = await res.json();
+    const data = await res.json().catch(() => ({}));
 
-    // Remove typing indicator
-    typingEl?.remove();
-
-    if (res.ok && data.reply) {
+    if (res.ok && typeof data.reply === 'string' && data.reply.trim()) {
       appendMessage('assistant', data.reply);
+      chatHistory.push({ role: 'user', content: text });
       chatHistory.push({ role: 'assistant', content: data.reply });
+      chatHistory = chatHistory.slice(-10);
     } else {
-      appendMessage('assistant', data.error || 'Sorry, I encountered an issue. Please try again!');
+      appendMessage(
+        'assistant',
+        typeof data.error === 'string'
+          ? data.error
+          : 'I could not answer just now. Please try again or use the contact form.'
+      );
     }
-  } catch (err) {
-    typingEl?.remove();
-    appendMessage('assistant', 'I\'m having trouble connecting. Please check your internet or try the contact form!');
+  } catch {
+    appendMessage(
+      'assistant',
+      controller.signal.aborted
+        ? 'That took too long. Please try again.'
+        : 'I’m having trouble connecting. Please try again or use the contact form.'
+    );
+  } finally {
+    window.clearTimeout(timeoutId);
+    typingEl.remove();
+    messagesEl.setAttribute('aria-busy', 'false');
+    isSending = false;
+    if (input) input.disabled = false;
+    if (sendBtn) sendBtn.disabled = !input?.value?.trim();
+    if (clearBtn) clearBtn.disabled = false;
   }
-
-  isSending = false;
 }
 
 // ── Append message to chat ──────────────────────────────────
@@ -272,13 +279,10 @@ function appendMessage(role, content) {
   const msgEl = document.createElement('div');
   msgEl.className = `chatbot-msg chatbot-msg--${role}`;
   
-  // Simple markdown: bold, links, line breaks
-  const formatted = content
-    .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
-    .replace(/\[(.*?)\]\((https?:\/\/.*?)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>')
-    .replace(/\n/g, '<br>');
-
-  msgEl.innerHTML = `<div class="chatbot-msg-content">${formatted}</div>`;
+  const contentEl = document.createElement('div');
+  contentEl.className = 'chatbot-msg-content';
+  contentEl.textContent = content;
+  msgEl.appendChild(contentEl);
 
   messagesEl.appendChild(msgEl);
   messagesEl.scrollTop = messagesEl.scrollHeight;
@@ -291,6 +295,8 @@ function appendMessage(role, content) {
 function showTypingIndicator(container) {
   const el = document.createElement('div');
   el.className = 'chatbot-typing';
+  el.setAttribute('role', 'status');
+  el.setAttribute('aria-label', 'Assistant is typing');
   el.innerHTML = `
     <div class="chatbot-typing-dots">
       <span></span><span></span><span></span>
@@ -299,5 +305,18 @@ function showTypingIndicator(container) {
   container.appendChild(el);
   container.scrollTop = container.scrollHeight;
   return el;
+}
+
+function renderSuggestions() {
+  return `
+    <div class="chatbot-suggestions" id="chatbot-suggestions">
+      ${SUGGESTED_PROMPTS.map((prompt) => `
+        <button type="button" class="chatbot-suggestion-btn" data-prompt="${prompt.text}">
+          <span class="chatbot-suggestion-icon">${prompt.icon}</span>
+          ${prompt.text}
+        </button>
+      `).join('')}
+    </div>
+  `;
 }
 
