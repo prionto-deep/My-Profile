@@ -2,16 +2,14 @@
  * app.js — Main entry point
  * ─────────────────────────────────────────────────────────────
  * 1. Fetches /data/profile.json
- * 2. Initialises the background stipple engine
+ * 2. Orchestrates the paper-themed page
  * 3. Orchestrates all section renderers
  * 4. Wires up global scroll interactions:
  *      • IntersectionObserver for section reveal
  *      • Active nav-link tracking
- *      • Architectural grid crosshair injection
  *      • Nav scroll-shadow
  */
 
-import { initBackground }  from './background.js';
 import { renderHero }      from './renderers/hero.js';
 import { renderStats }     from './renderers/stats.js';
 import { renderProjects }  from './renderers/projects.js';
@@ -26,34 +24,6 @@ async function loadProfile() {
   const res = await fetch('/data/profile.json');
   if (!res.ok) throw new Error(`Failed to load profile.json: ${res.status}`);
   return res.json();
-}
-
-// ── Inject architectural grid crosshairs ───────────────────────
-function injectCrosshairs() {
-  const overlay = document.querySelector('.grid-overlay');
-  if (!overlay) return;
-
-  // Place crosshairs at column-intersection points along certain rows
-  const viewW = window.innerWidth;
-  const viewH = window.innerHeight;
-
-  // 3 x-positions (column boundaries at ~25%, 50%, 75%)
-  const xPositions = [0.25, 0.5, 0.75].map((f) => f * viewW);
-  // 4 y-positions
-  const yPositions = [0, 0.3, 0.65, 1].map((f) => f * viewH);
-
-  // Remove old crosshairs
-  overlay.querySelectorAll('.grid-crosshair').forEach((el) => el.remove());
-
-  xPositions.forEach((x) => {
-    yPositions.forEach((y) => {
-      const el = document.createElement('div');
-      el.className = 'grid-crosshair';
-      el.style.left = `${x}px`;
-      el.style.top  = `${y}px`;
-      overlay.appendChild(el);
-    });
-  });
 }
 
 // ── Scroll reveal via IntersectionObserver ─────────────────────
@@ -169,12 +139,7 @@ function applySEOMeta(meta) {
 
 // ── Boot ───────────────────────────────────────────────────────
 async function boot() {
-  // 1. Start background canvas immediately (no data dependency)
-  initBackground();
-  injectCrosshairs();
-  window.addEventListener('resize', injectCrosshairs, { passive: true });
-
-  // 2. Load profile data
+  // 1. Load profile data
   let profile;
   try {
     profile = await loadProfile();
